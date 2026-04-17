@@ -5,7 +5,7 @@ from .utils import llm_inference, template_prompt
 from .tools import load_data, get_columns, list_memory
 from .checks import (
     check_missing, check_allowed_values, check_date, check_length, check_regex,
-    check_number_range
+    check_number_range, user_input
 )
 
 
@@ -13,7 +13,7 @@ TOOLS = {
     f.__name__: f for f in [
         load_data, get_columns, list_memory,
         check_missing, check_allowed_values, check_date, check_length, check_regex,
-        check_number_range
+        check_number_range, user_input
     ]
 }
 
@@ -82,7 +82,8 @@ def react_agent() -> str:
         question = input("Posez votre question à l'agent : ")
         history.append(f"Question: {question}")
         print("-" * 50 + "\n")
-        history += react_agent_loop(history=history)
+        #history += react_agent_loop(history=history)
+        history = react_agent_loop(history=history)
         print("\nAssistant : " + history[-1].replace("Answer:", "").strip())
         print("-" * 50)
 
@@ -130,7 +131,7 @@ def react_agent_loop(history: list[str], max_turns: int = 5) -> list[str]:
         elif step_type=="thought":
             history.append(f"Thought: {content[0]}")
         elif step_type=="error":
-            history.append(f"Observation: Error - {content[1]} - {content[2]}")
+            history.append(f"Observation: Error - {content}")
         else:
             raise ValueError("Type de sortie inconnu :" + step_type)
 
